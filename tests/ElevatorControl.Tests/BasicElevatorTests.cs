@@ -15,6 +15,7 @@ public sealed class BasicElevatorTests
 
         building.Advance(3);
 
+        Assert.Equal(3, building.TickCount);
         Assert.Equal(4, building.Elevator("A").CurrentFloor);
         Assert.Empty(building.OutstandingCalls);
         Assert.Equal(new[] { 4 }, building.Elevator("A").VisitedFloors);
@@ -24,7 +25,7 @@ public sealed class BasicElevatorTests
     public void Several_calls_from_different_floors_are_served_in_travel_order()
     {
         // Story: calls arrive on 6, 3 and 8 while the car is on 1.
-        // A car that is already going up should serve them in ascending order.
+        // The car starts on 1 and will go up, so it should serve them in ascending order.
         var building = Scenario.Build(10, ("A", 1));
 
         building.RequestHallCall(6, Direction.Up);

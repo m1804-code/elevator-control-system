@@ -83,6 +83,11 @@ public sealed class Elevator
     {
         _stops.Remove(floor);
         _visitedFloors.Add(floor);
+        if (_stops.Count == 0)
+        {
+            Direction = Direction.Idle;
+        }
+
         return floor;
     }
 }

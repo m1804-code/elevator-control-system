@@ -6,10 +6,11 @@ public sealed class Building
 {
     private readonly IElevatorScheduler _scheduler;
     private readonly HashSet<HallCall> _outstandingCalls = [];
-    private readonly List<HallCall> _unassignedCalls = [];
 
     public Building(int floorCount, IReadOnlyList<Elevator> elevators, IElevatorScheduler scheduler)
     {
+        ArgumentNullException.ThrowIfNull(elevators);
+
         if (floorCount < 2)
         {
             throw new ArgumentOutOfRangeException(nameof(floorCount), "A building needs at least two floors.");
@@ -52,7 +53,7 @@ public sealed class Building
             throw new ArgumentOutOfRangeException(nameof(floor), "The call is outside the building.");
         }
 
-        if (direction == Direction.Idle)
+        if (direction is not (Direction.Up or Direction.Down))
         {
             throw new ArgumentException("A hall call needs a direction.", nameof(direction));
         }
@@ -64,12 +65,6 @@ public sealed class Building
         }
 
         var elevator = _scheduler.SelectElevator(call, Elevators);
-        if (elevator is null)
-        {
-            _unassignedCalls.Add(call);
-            return null;
-        }
-
         elevator.RequestStop(floor);
         return elevator;
     }
@@ -90,7 +85,6 @@ public sealed class Building
     public void Tick()
     {
         TickCount++;
-        AssignUnassignedCalls();
 
         foreach (var elevator in Elevators)
         {
@@ -98,7 +92,6 @@ public sealed class Building
             if (arrivedAt is int floor)
             {
                 _outstandingCalls.RemoveWhere(call => call.Floor == floor);
-                _unassignedCalls.RemoveAll(call => call.Floor == floor);
             }
         }
     }
@@ -113,22 +106,6 @@ public sealed class Building
         for (var i = 0; i < ticks; i++)
         {
             Tick();
-        }
-    }
-
-    private void AssignUnassignedCalls()
-    {
-        for (var i = _unassignedCalls.Count - 1; i >= 0; i--)
-        {
-            var call = _unassignedCalls[i];
-            var elevator = _scheduler.SelectElevator(call, Elevators);
-            if (elevator is null)
-            {
-                continue;
-            }
-
-            elevator.RequestStop(call.Floor);
-            _unassignedCalls.RemoveAt(i);
         }
     }
 }

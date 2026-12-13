@@ -17,8 +17,8 @@ public sealed class TravelPolicyTests
             ("A", 5));
 
         building.RequestHallCall(6, Direction.Up);
-        building.Tick();
         building.SelectFloor("A", 9);
+        building.Tick();
         building.SelectFloor("A", 4);
 
         building.RunUntilIdle();
@@ -44,8 +44,8 @@ public sealed class TravelPolicyTests
         foreach (var building in new[] { scan, nearest })
         {
             building.RequestHallCall(6, Direction.Up);
-            building.Tick();
             building.SelectFloor("A", 9);
+            building.Tick();
             building.SelectFloor("A", 4);
         }
 

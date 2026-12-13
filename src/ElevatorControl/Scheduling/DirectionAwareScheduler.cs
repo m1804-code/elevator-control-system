@@ -2,18 +2,22 @@ namespace ElevatorControl.Scheduling;
 
 public sealed class DirectionAwareScheduler : IElevatorScheduler
 {
-    public Elevator? SelectElevator(HallCall call, IReadOnlyList<Elevator> elevators)
+    public Elevator SelectElevator(HallCall call, IReadOnlyList<Elevator> elevators)
     {
         return elevators
             .OrderBy(elevator => Cost(elevator, call))
             .ThenBy(elevator => elevator.Direction == Direction.Idle ? 0 : 1)
             .ThenBy(elevator => elevator.Id, StringComparer.Ordinal)
-            .FirstOrDefault();
+            .First();
     }
 
     private static int Cost(Elevator elevator, HallCall call)
     {
         var distance = Math.Abs(elevator.CurrentFloor - call.Floor);
+        if (distance == 0)
+        {
+            return 0;
+        }
 
         if (elevator.Direction == Direction.Idle)
         {

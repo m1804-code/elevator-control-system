@@ -38,11 +38,13 @@ public sealed class EdgeCaseTests
     [Fact]
     public void Invalid_floor_or_unknown_elevator_is_rejected()
     {
+        // Story: invalid input should fail at the boundary, not later in the tick loop.
         var building = Scenario.Build(10, ("A", 1));
 
         Assert.Throws<ArgumentOutOfRangeException>(() => building.RequestHallCall(0, Direction.Up));
         Assert.Throws<ArgumentOutOfRangeException>(() => building.SelectFloor("A", 11));
         Assert.Throws<ArgumentException>(() => building.RequestHallCall(5, Direction.Idle));
         Assert.Throws<ArgumentException>(() => building.SelectFloor("Z", 5));
+        Assert.Throws<ArgumentOutOfRangeException>(() => building.Advance(-1));
     }
 }
