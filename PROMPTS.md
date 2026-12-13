@@ -1,6 +1,6 @@
 # Prompt log
 
-I kept the agent on a short leash: design first, one seam at a time, tests before implementation, then a review pass. The repository is deliberately small; the interesting part is the two decisions that can be swapped.
+I kept the agent on a short leash: design first, one seam at a time, tests close behind each behaviour, then a review pass. The repository is deliberately small; the interesting part is the two decisions that can be swapped.
 
 ## Recreate from scratch
 

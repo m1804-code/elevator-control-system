@@ -74,7 +74,7 @@ Both are small, pure strategies. `The_same_building_can_run_with_two_different_s
 
 ## How I worked
 
-I started with a one-page design before prompting: the `Building` aggregate, the `Elevator` state, and the two seams above. I wrote the interfaces and the first failing tests first, then implemented until they passed.
+I started with a one-page design before prompting: the `Building` aggregate, the `Elevator` state, and the two seams above. I sketched the interfaces and the key scenarios before implementation, then built the model and the tests together.
 
 I used OpenCode with DeepSeek V4.1 as the main coding agent. A separate review pass looked for over-engineering; it proposed an event bus, a clock abstraction and a generic command layer, and I rejected all three because they added indirection without a requirement. The first direction-aware cost function also treated a moving car as if it could reverse instantly; I replaced it with the "same direction and ahead" check and added the two-scheduler comparison test.
 
