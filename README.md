@@ -10,6 +10,8 @@ Requires the .NET 10 SDK or newer.
 dotnet test
 ```
 
+On .NET 11 SDKs the test host may print a `VSTEST_ARTIFACTS_DIRECTORY` warning; it is a host message, not a failure. The `Passed!` line is the result.
+
 The tests use xUnit. There is no UI, persistence, networking or configuration by design.
 
 ## Design
