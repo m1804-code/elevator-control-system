@@ -30,7 +30,7 @@ The first version had a `DoorsOpen` state and a door timer. I removed it: the ex
 
 > Write tests that read like a story of the building: a single car serving one call, several calls served in travel order, and one edge case. Use comments to explain the scenario. Assert floors and the order of visited stops, not internal counters.
 
-The first tests asserted exact tick counts everywhere. I loosened them to behaviour: where the car is, which floors it visited, and whether the call is still outstanding. Exact tick counts are brittle and not the point.
+The first tests asserted exact tick counts everywhere. I loosened most of them to behaviour: where the car is, which floors it visited, and whether the call is still outstanding. The one exception is the three-tick trip in the first test, where the tick count is the story.
 
 ### 5. Where the car goes next
 

@@ -26,7 +26,7 @@ Building
 - `Building` receives hall calls and car calls, asks the scheduler for a car and advances time.
 - `IElevatorScheduler` is the "who answers this call?" seam.
 - `ITravelPolicy` is the "where does this car go next?" seam.
-- `Building.Tick()` is deterministic: one tick moves a car by one floor, or serves a stop if the car is already there. No threads, timers or waiting.
+- `Building.Tick()` is deterministic: one tick moves a car by one floor; if it reaches a stop, or is already on one, it serves that stop in the same tick. No threads, timers or waiting.
 
 ## Assumptions
 
@@ -34,7 +34,7 @@ Building
 2. A hall call is a floor plus a direction (`Up`/`Down`). Duplicate calls are idempotent.
 3. A car call is just a destination floor selected inside the car.
 4. One tick = one floor of travel. Arrival is instantaneous: there is no door dwell, passenger transfer time, acceleration or capacity limit.
-5. A stop serves all outstanding calls on that floor. A real system would keep separate up/down queues and a door state; this is a deliberate simplification.
+5. A stop serves all outstanding calls on that floor. A real system would keep separate up/down queues and a door state; this is a deliberate simplification. Another car may still have that floor as a stop and will visit it even though the call is already cleared.
 6. Every elevator has the same speed and serves every floor.
 7. The simulation is single-threaded. A production adapter would drive `Tick()` from a clock and serialise commands per building.
 8. Out-of-service cars, zoning, badge-restricted floors and destination dispatch are extension points, not core features.
@@ -46,14 +46,14 @@ Two decisions are deliberately separate.
 **Who gets the call**
 
 - `NearestElevatorScheduler` picks the closest car.
-- `DirectionAwareScheduler` penalises a car that is moving away or in the opposite direction, so an idle car or a car already heading towards the call wins.
-- The default is direction-aware.
+- `DirectionAwareScheduler` penalises a car that is moving away or in the opposite direction; a car already moving in the same direction with the call ahead wins.
+- The tests use direction-aware as their default setup.
 
 **Where the car goes next**
 
 - `NearestStopPolicy` always takes the closest stop.
 - `ScanTravelPolicy` finishes the current direction first and only reverses when there is nothing left ahead (LOOK/SCAN).
-- The default is SCAN, because it avoids reversing in the middle of a trip.
+- The tests use SCAN as their default setup, because it avoids reversing in the middle of a trip.
 
 Both are small, pure strategies. `The_same_building_can_run_with_two_different_schedulers` and `The_same_building_can_run_with_two_different_travel_policies` run identical buildings with different rules and assert different behaviour. Swapping a rule is a constructor change, not a rewrite.
 
