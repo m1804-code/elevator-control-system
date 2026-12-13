@@ -50,6 +50,8 @@ The first cost function treated a moving car as if it could reverse instantly, s
 
 > Review the repository for over-engineering. Remove any abstraction that does not serve the exercise. Check that every public type has a reason to exist, that the tests read like behaviour, and that the README states the assumptions and the trade-offs. Do not add features for the interview extensions; describe them in "what next".
 
+The review found a real state bug: after the last stop, `Direction` stayed `Up`/`Down`, so an empty car could be scored as if it were still travelling. I reset it in `ArriveAt` and added `An_empty_car_is_idle_for_the_next_call`. It also suggested removing the unassigned-call queue, because the built-in schedulers always return a car; I did, which made the contract simpler.
+
 ### 9. README and process
 
 > Write a short README: how to run the tests, assumptions, scheduling strategy and why, what you would do next, and a "How I worked" section covering the AI collaboration. Do not invent metrics or a day-by-day diary.

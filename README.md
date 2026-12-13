@@ -28,6 +28,8 @@ Building
 - `ITravelPolicy` is the "where does this car go next?" seam.
 - `Building.Tick()` is deterministic: one tick moves a car by one floor; if it reaches a stop, or is already on one, it serves that stop in the same tick. No threads, timers or waiting.
 
+C# is my strongest language; the design maps directly to Java/Spring or TypeScript. There is no React UI here because the brief explicitly asks to leave it out.
+
 ## Assumptions
 
 1. Floors are numbered 1..N; there is one building and no basements.
@@ -61,25 +63,18 @@ Both are small, pure strategies. `The_same_building_can_run_with_two_different_s
 
 - A call on the floor where the car already stands is served without moving; a round trip would be wasteful.
 - Duplicate calls are served once; two people pressing the same button do not create two stops.
-- A car moving away from a call is a poor choice even if it is geometrically close; the direction-aware scheduler and its test cover this.
 
 ## What I would do next
 
 - Add capacity and a full-car signal, so a full car can skip hall calls.
 - Add out-of-service handling with reassignment of calls and a safe evacuation stop.
-- Add rush-hour dispatch from the lobby (batch calls, send several cars).
-- Add badge/access rules at the scheduler boundary.
-- Replace the heuristic ETA with a small simulation of each candidate's route, and add wait-time metrics.
-- Add property-based tests for invariants: no stop is skipped, no call is lost, a car never jumps floors, and the system eventually becomes idle.
+- Add rush-hour dispatch from the lobby and badge/access rules at the scheduler boundary.
+- Replace the heuristic ETA with a small simulation of each candidate's route, add wait-time metrics, and add property-based invariants: no stop skipped, no call lost, no floor jumped, eventual idle.
 
 ## How I worked
 
 I started with a one-page design before prompting: the `Building` aggregate, the `Elevator` state, and the two seams above. I sketched the interfaces and the key scenarios before implementation, then built the model and the tests together.
 
-I used OpenCode with DeepSeek V4.1 as the main coding agent. A separate review pass looked for over-engineering; it proposed an event bus, a clock abstraction and a generic command layer, and I rejected all three because they added indirection without a requirement. The first direction-aware cost function also treated a moving car as if it could reverse instantly; I replaced it with the "same direction and ahead" check and added the two-scheduler comparison test.
+I used OpenCode with DeepSeek V4.1 as the main coding agent. A separate review pass looked for over-engineering; it proposed an event bus, a clock abstraction and a generic command layer, and I rejected all three because they added indirection without a requirement. The first direction-aware cost function also treated a moving car as if it could reverse instantly; I replaced it with the "same direction and ahead" check and added the two-scheduler comparison test. The final review caught a stale direction after the last stop: an empty car still looked as if it were travelling. I reset the direction on arrival and added a regression test.
 
 I wrote the scheduler and travel-policy interfaces, the SCAN policy and the final cost function by hand. The agent wrote most of the boilerplate, test scaffolding and README drafts; I reviewed every line and rewrote anything I could not explain. The prompt log is in [`PROMPTS.md`](PROMPTS.md).
-
-## Why C#
-
-It is the language I am most productive in, and it lets me make the domain explicit with types and a fast test loop. The exercise is language-agnostic; the same design maps directly to Java/Spring or TypeScript. There is no React UI here because the brief explicitly asks to leave it out.
